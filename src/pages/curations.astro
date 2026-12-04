@@ -1,0 +1,71 @@
+---
+import Layout from "../layouts/Layout.astro";
+import { curationLists } from "../data/discovery";
+import { Sparkles, Compass } from "lucide-astro";
+
+const baseUrl = Astro.site ?? Astro.url;
+const canonicalUrl = new URL(Astro.url.pathname, baseUrl).toString();
+
+const structuredData = [
+  {
+    "@context": "https://schema.org",
+    "@type": "ItemList",
+    name: "Kurasi Editor Biblio",
+    url: canonicalUrl,
+    itemListElement: curationLists.map((curation, index) => ({
+      "@type": "ListItem",
+      position: index + 1,
+      name: curation.title,
+      description: curation.tagline,
+      url: new URL(`#${curation.id}`, canonicalUrl).toString()
+    }))
+  }
+];
+
+const curationKeywords =
+  "kurasi editor biblio, rekomendasi buku mingguan, daftar bacaan singkat, literasi indonesia";
+---
+
+<Layout
+  title="Kurasi Editor Biblio"
+  description="Kurasi mingguan editor Biblio membantu kamu menemukan buku yang selaras dengan fokus bacaan saat ini."
+  ogType="article"
+  structuredData={structuredData}
+  additionalMeta={[
+    { name: "keywords", content: curationKeywords }
+  ]}
+>
+  <section class="section discovery">
+    <div class="container stack">
+      <header class="discovery-header">
+        <p class="home-highlights__eyebrow">Kurasi minggu ini</p>
+        <h1>Daftar bacaan pendek dari para kurator Biblio</h1>
+        <p>
+          Kami merangkai seri bacaan yang bisa kamu selesaikan dalam 7 hari, lengkap dengan tema,
+          fokus, dan rekomendasi lanjutan.
+        </p>
+      </header>
+
+      <div class="discovery-grid">
+        {curationLists.map((curation) => (
+          <article id={curation.id} class="curation-card surface">
+            <header>
+              <Sparkles aria-hidden="true" />
+              <span>{curation.focus}</span>
+            </header>
+            <h2>{curation.title}</h2>
+            <p>{curation.tagline}</p>
+            <ul role="list">
+              {curation.releases.map((release) => (
+                <li>
+                  <Compass aria-hidden="true" />
+                  {release}
+                </li>
+              ))}
+            </ul>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+</Layout>

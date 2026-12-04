@@ -1,0 +1,91 @@
+.payment-page {
+  &__header {
+    display: grid;
+    gap: var(--space-sm);
+    max-width: 55ch;
+  }
+
+  &__eyebrow {
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 0.24em;
+    color: var(--color-primary-500);
+  }
+
+  &__methods {
+    display: grid;
+    gap: var(--space-md);
+    grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+  }
+
+  &__steps {
+    display: grid;
+    gap: var(--space-md);
+    padding: var(--space-xl);
+    border-radius: var(--radius-lg);
+    border: 1px solid color-mix(in srgb, var(--color-border) 80%, transparent);
+
+    ol {
+      display: grid;
+      gap: var(--space-md);
+      counter-reset: payment-step;
+    }
+
+    li {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: var(--space-md);
+      align-items: start;
+    }
+  }
+
+  &__steps-index {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2rem;
+    height: 2rem;
+    border-radius: 50%;
+    background-color: color-mix(in srgb, var(--color-primary-500) 12%, transparent);
+    color: var(--color-primary-500);
+    font-weight: 700;
+  }
+}
+
+.payment-card {
+  display: grid;
+  gap: var(--space-md);
+  padding: var(--space-lg);
+  border-radius: var(--radius-lg);
+  border: 1px solid color-mix(in srgb, var(--color-border) 80%, transparent);
+
+  header {
+    display: grid;
+    gap: 0.4rem;
+  }
+
+  &__icon {
+    font-size: 1.6rem;
+  }
+
+  dl {
+    display: grid;
+    gap: var(--space-sm);
+
+    div {
+      display: grid;
+      gap: 0.2rem;
+    }
+
+    dt {
+      font-size: 0.75rem;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--color-muted);
+    }
+
+    dd {
+      font-weight: 600;
+    }
+  }
+}

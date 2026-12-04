@@ -1,0 +1,103 @@
+---
+import Layout from "../layouts/Layout.astro";
+import { paymentMethods, paymentSteps } from "../data/payment";
+
+const baseUrl = Astro.site ?? Astro.url;
+const canonicalUrl = new URL(Astro.url.pathname, baseUrl).toString();
+
+const structuredData = [
+  {
+    "@context": "https://schema.org",
+    "@type": "ItemList",
+    name: "Metode Pembayaran Biblio",
+    url: canonicalUrl,
+    itemListElement: paymentMethods.map((method, index) => ({
+      "@type": "ListItem",
+      position: index + 1,
+      name: method.label,
+      description: method.description
+    }))
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "HowTo",
+    name: "Alur Pembayaran Biblio",
+    description:
+      "Langkah praktis menyelesaikan pembayaran di Biblio untuk buku fisik dan digital.",
+    step: paymentSteps.map((step, index) => ({
+      "@type": "HowToStep",
+      position: index + 1,
+      name: step.title,
+      text: step.detail
+    }))
+  }
+];
+
+const paymentKeywords =
+  "metode pembayaran biblio, bayar buku online, virtual account, qris, paylater, kartu kredit";
+---
+
+<Layout
+  title="Metode Pembayaran Biblio"
+  description="Pilih metode pembayaran yang paling nyaman untuk transaksi buku fisik, ebook, dan audiobook di Biblio."
+  ogType="article"
+  structuredData={structuredData}
+  additionalMeta={[
+    { name: "keywords", content: paymentKeywords }
+  ]}
+>
+  <section class="payment-page section">
+    <div class="container stack">
+      <header class="payment-page__header">
+        <p class="payment-page__eyebrow">Pembayaran fleksibel</p>
+        <h1>Pilih metode pembayaran favoritmu</h1>
+        <p>
+          Biblio mendukung berbagai metode pembayaran agar proses checkout tetap praktis. Semua
+          transaksi diproses secara aman dan diverifikasi otomatis.
+        </p>
+      </header>
+
+      <div class="payment-page__methods">
+        {paymentMethods.map((method) => (
+          <article class="payment-card surface" aria-label={`Metode ${method.label}`}>
+            <header>
+              <span class="payment-card__icon" aria-hidden="true">
+                {method.icon === "bank" && "🏦"}
+                {method.icon === "qris" && "📱"}
+                {method.icon === "card" && "💳"}
+                {method.icon === "wallet" && "💼"}
+              </span>
+              <h2>{method.label}</h2>
+              <p>{method.description}</p>
+            </header>
+            <dl>
+              <div>
+                <dt>Waktu proses</dt>
+                <dd>{method.processingTime}</dd>
+              </div>
+              <div>
+                <dt>Biaya</dt>
+                <dd>{method.fees}</dd>
+              </div>
+            </dl>
+          </article>
+        ))}
+      </div>
+
+      <section class="payment-page__steps surface" aria-label="Langkah pembayaran Biblio">
+        <h2>Alur pembayaran yang transparan</h2>
+        <ol>
+          {paymentSteps.map((step, index) => (
+            <li>
+              <span class="payment-page__steps-index">{index + 1}</span>
+              <div>
+                <h3>{step.title}</h3>
+                <p>{step.detail}</p>
+              </div>
+            </li>
+          ))}
+        </ol>
+      </section>
+    </div>
+  </section>
+</Layout>

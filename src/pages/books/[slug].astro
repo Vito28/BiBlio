@@ -1,0 +1,209 @@
+---
+import Layout from "../../layouts/Layout.astro";
+import BookRail from "../../components/book/BookRail.astro";
+import type { Book } from "../../data/books";
+import { allBooks, getRelatedBooks } from "../../data/books";
+
+export const prerender = true;
+
+export async function getStaticPaths() {
+  return allBooks.map((book) => ({
+    params: { slug: book.slug },
+    props: { book }
+  }));
+}
+
+interface Props {
+  book: Book;
+}
+
+const { book } = Astro.props as Props;
+const related = getRelatedBooks(book.slug, 4);
+const priceFormatter = new Intl.NumberFormat("id-ID", {
+  style: "currency",
+  currency: book.currency,
+  maximumFractionDigits: 0
+});
+
+const baseUrl = Astro.site ?? Astro.url;
+const canonicalUrl = new URL(Astro.url.pathname, baseUrl).toString();
+
+const toSchemaAvailability = (inventory: string) => {
+  switch (inventory) {
+    case "limited":
+      return "https://schema.org/LimitedAvailability";
+    case "pre-order":
+      return "https://schema.org/PreOrder";
+    case "sold-out":
+      return "https://schema.org/OutOfStock";
+    default:
+      return "https://schema.org/InStock";
+  }
+};
+
+const formatTypeMap = {
+  Ebook: "EBook",
+  Audiobook: "AudiobookFormat",
+  Paperback: "Paperback",
+  Hardcover: "Hardcover"
+} as const;
+
+const formatUrl = (path: string) => new URL(path, baseUrl).toString();
+const prices = book.formats.map((format) => format.price);
+
+const offersData = book.formats.map((format) => ({
+  "@type": "Offer",
+  priceCurrency: format.currency,
+  price: format.price,
+  availability: toSchemaAvailability(format.inventory),
+  itemCondition: "https://schema.org/NewCondition",
+  url: new URL(`/cart?add=${book.id}`, baseUrl).toString()
+}));
+
+const structuredData = {
+  "@context": "https://schema.org",
+  "@type": "Book",
+  name: book.title,
+  alternateName: book.subtitle ?? undefined,
+  url: canonicalUrl,
+  image: formatUrl(book.heroImage ?? book.cover),
+  description: book.description,
+  genre: book.categories,
+  keywords: book.tags.join(", "),
+  inLanguage: book.language,
+  isbn: book.id,
+  numberOfPages: book.pages,
+  datePublished: book.releaseDate,
+  publisher: {
+    "@type": "Organization",
+    name: book.publisher
+  },
+  author: {
+    "@type": "Person",
+    name: book.author
+  },
+  aggregateRating: {
+    "@type": "AggregateRating",
+    ratingValue: book.rating,
+    reviewCount: book.reviewCount
+  },
+  offers: {
+    "@type": "AggregateOffer",
+    priceCurrency: book.currency,
+    lowPrice: prices.length ? Math.min(...prices) : undefined,
+    highPrice: prices.length ? Math.max(...prices) : undefined,
+    offerCount: book.formats.length,
+    availability: toSchemaAvailability(book.inventory),
+    offers: offersData
+  },
+  workExample: book.formats.map((format) => ({
+    "@type": "Book",
+    bookFormat: `https://schema.org/${formatTypeMap[format.format] ?? "BookFormatType"}`,
+    offers: {
+      "@type": "Offer",
+      priceCurrency: format.currency,
+      price: format.price,
+      availability: toSchemaAvailability(format.inventory),
+      itemCondition: "https://schema.org/NewCondition",
+      url: new URL(`/cart?add=${book.id}`, baseUrl).toString()
+    }
+  }))
+};
+
+const bookKeywords = Array.from(new Set([...book.tags, ...book.categories])).join(", ");
+---
+
+<Layout
+  title={`${book.title} | Biblio`}
+  description={`${book.subtitle ?? book.description}`}
+  ogImage={book.heroImage ?? book.cover}
+  ogType="book"
+  structuredData={structuredData}
+  additionalMeta={[
+    { name: "keywords", content: bookKeywords }
+  ]}
+>
+  <article class="book-detail section">
+    <div class="container book-detail__layout">
+      <div class="book-detail__media surface">
+        <img src={book.heroImage ?? book.cover} alt={`Sampul ${book.title}`} loading="lazy" />
+        <p class="book-detail__inventory" data-status={book.inventory}>
+          {book.inventory === "in-stock" && "Tersedia"}
+          {book.inventory === "limited" && "Stok terbatas"}
+          {book.inventory === "pre-order" && "Pre-order"}
+          {book.inventory === "sold-out" && "Habis"}
+        </p>
+      </div>
+      <div class="book-detail__content">
+        <p class="book-detail__category">{book.categories.join(" / ")}</p>
+        <h1>{book.title}</h1>
+        {book.subtitle && <p class="book-detail__subtitle">{book.subtitle}</p>}
+        <p class="book-detail__author">
+          oleh <strong>{book.author}</strong>
+        </p>
+        <div class="book-detail__meta">
+          <span class="book-detail__rating">⭐ {book.rating.toFixed(1)} ({book.reviewCount} ulasan)</span>
+          <span>{book.pages} halaman</span>
+          <span>Dirilis {new Date(book.releaseDate).toLocaleDateString("id-ID", { month: "long", year: "numeric" })}</span>
+        </div>
+        <p class="book-detail__description">{book.description}</p>
+
+        <section aria-label="Format buku yang tersedia" class="book-detail__pricing">
+          <h2>Format & Harga</h2>
+          <div class="book-detail__formats">
+            {book.formats.map((format) => (
+              <dl>
+                <div>
+                  <dt>Format</dt>
+                  <dd>{format.format}</dd>
+                </div>
+                <div>
+                  <dt>Harga</dt>
+                  <dd>{priceFormatter.format(format.price)}</dd>
+                </div>
+                <div>
+                  <dt>Status</dt>
+                  <dd>
+                    {format.inventory === "in-stock" && "Tersedia"}
+                    {format.inventory === "limited" && "Terbatas"}
+                    {format.inventory === "pre-order" && "Pre-order"}
+                    {format.inventory === "sold-out" && "Habis"}
+                  </dd>
+                </div>
+              </dl>
+            ))}
+          </div>
+          <div class="book-detail__cta">
+            <a class="book-detail__cta-primary" href={`/cart?add=${book.id}`}>
+              Tambah ke Keranjang
+            </a>
+            <a class="book-detail__cta-secondary" href="/promo/register">
+              Aktivasi promo member
+            </a>
+          </div>
+        </section>
+
+        <section class="book-detail__highlights" aria-label="Sorotan isi buku">
+          <h2>Yang akan kamu dapatkan</h2>
+          <ul role="list">
+            {book.highlights.map((highlight) => (
+              <li>{highlight}</li>
+            ))}
+          </ul>
+        </section>
+
+        {book.sampleUrl && (
+          <a class="book-detail__sample" href={book.sampleUrl}>
+            Unduh pratinjau bab pertama
+          </a>
+        )}
+      </div>
+    </div>
+  </article>
+
+  <BookRail
+    title="Buku serupa yang disukai pembaca"
+    description="Kurasi berdasarkan kategori dan penilaian pembaca."
+    books={related}
+  />
+</Layout>

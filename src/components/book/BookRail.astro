@@ -1,0 +1,50 @@
+---
+import type { Book } from "../../data/books";
+import { ArrowRight } from "lucide-astro";
+import BookCard from "./BookCard.astro";
+
+interface Props {
+  title: string;
+  description?: string;
+  books: Book[];
+  ctaHref?: string;
+  ctaLabel?: string;
+}
+
+const {
+  title,
+  description,
+  books,
+  ctaHref = "/collections",
+  ctaLabel = "Lihat semua koleksi",
+} = Astro.props as Props;
+---
+
+<section class="book-rail section" aria-label={title}>
+  <div class="container stack">
+    <header class="book-rail__header">
+      <div>
+        <p class="book-rail__eyebrow" style="text-align:left;">Kurasi Biblio</p>
+        <h2 style="text-align:left;">{title}</h2>
+        {description && <p style="text-align:left;">{description}</p>}
+      </div>
+      <a class="book-rail__cta" href={ctaHref}>
+        {ctaLabel}
+        <ArrowRight
+          class="book-rail__cta-icon"
+          aria-hidden="true"
+          stroke-width={2.2}
+        />
+      </a>
+    </header>
+    <div class="book-rail__grid" role="list">
+      {
+        books.map((book) => (
+          <div role="listitem">
+            <BookCard book={book} />
+          </div>
+        ))
+      }
+    </div>
+  </div>
+</section>

@@ -1,6 +1,8 @@
 ---
 import Layout from "../layouts/Layout.astro";
 import HomeHero from "../components/home/HomeHero.astro";
+import Highlights from "../components/home/Highlights.astro";
+import { highlights } from "../data/highlights";
 
 const baseUrl = Astro.site ?? Astro.url;
 const canonicalUrl = new URL(Astro.url.pathname, baseUrl).toString();
@@ -41,4 +43,5 @@ const homeKeywords =
   client:visible
 >
   <HomeHero />
+  <Highlights items={highlights} />
 </Layout>

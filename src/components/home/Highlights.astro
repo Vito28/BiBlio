@@ -1,0 +1,85 @@
+---
+import {
+  ArrowRight,
+  Compass,
+  FlaskConical,
+  LibraryBig,
+  Sparkles,
+} from "lucide-astro";
+import type { HighlightCard } from "../../data/highlights";
+
+interface Props {
+  items: HighlightCard[];
+}
+
+const { items } = Astro.props as Props;
+
+const iconMap: Record<string, typeof ArrowRight> = {
+  lab: FlaskConical,
+  compass: Compass,
+  shelf: LibraryBig,
+};
+---
+
+<section class="home-highlights section">
+  <div class="container">
+    <header class="home-highlights__header">
+      <p class="home-highlights__eyebrow" style="text-align:left;">
+        Mengapa Biblio
+      </p>
+      <h2>
+        Ciptakan pengalaman membaca yang ringan namun berkesan
+      </h2>
+      <p>
+        Setiap fitur dirancang agar membaca tetap menjadi ritual yang dinanti,
+        bukan sekadar target checklist.
+      </p>
+    </header>
+    <div
+      class="home-highlights__grid"
+      role="list"
+      style="display:flex;flex-direction:row;gap:2rem;"
+    >
+      {
+        items.map((item) => (
+          <article
+            class="home-highlights__card surface"
+            role="listitem"
+            style="min-width:220px;max-width:260px;"
+          >
+            {
+              (() => {
+                const Icon = iconMap[item.icon] ?? Sparkles;
+                return (
+                  <span
+                    class="home-highlights__icon"
+                    data-variant={item.icon}
+                    aria-hidden="true"
+                  >
+                    <Icon
+                      class="home-highlights__icon-symbol"
+                      aria-hidden="true"
+                      stroke-width={1.8}
+                    />
+                  </span>
+                );
+              })()
+            }
+            <h3 style="margin-top:0.75rem;">{item.title}</h3>
+            <p style="margin-bottom:0.5rem;line-height:1.4;max-height:2.8em;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;">
+              {item.description}
+            </p>
+            <a href={item.href} class="home-highlights__link">
+              Pelajari lebih lanjut
+              <ArrowRight
+                class="home-highlights__link-icon"
+                aria-hidden="true"
+                stroke-width={2.1}
+              />
+            </a>
+          </article>
+        ))
+      }
+    </div>
+  </div>
+</section>

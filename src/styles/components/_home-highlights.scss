@@ -1,0 +1,102 @@
+.home-highlights {
+  &__header {
+    display: grid;
+    gap: var(--space-sm);
+    max-width:110ch;
+    margin-bottom: var(--space-xl);
+  }
+
+  &__eyebrow {
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 0.25em;
+    color: var(--color-muted);
+  }
+
+  &__grid {
+    display: grid;
+    gap: var(--space-md);
+    grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+  }
+
+  &__card {
+    display: grid;
+    gap: var(--space-sm);
+    padding: var(--space-lg);
+    border: 1px solid color-mix(in srgb, var(--color-border) 70%, transparent);
+    transition: transform 150ms ease, border-color 150ms ease;
+
+    &:hover {
+      transform: translateY(-4px);
+      border-color: color-mix(in srgb, var(--color-primary-500) 30%, transparent);
+    }
+
+    h3 {
+      font-size: 1.2rem;
+    }
+
+    a {
+      color: var(--color-primary-500);
+      font-weight: 600;
+    }
+  }
+
+  &__icon {
+    --home-highlights-icon-color: var(--color-primary-500);
+    --home-highlights-icon-bg: color-mix(
+      in srgb,
+      var(--home-highlights-icon-color) 18%,
+      var(--color-surface)
+    );
+
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 3rem;
+    height: 3rem;
+    border-radius: 0.75rem;
+    background: var(--home-highlights-icon-bg);
+    color: var(--home-highlights-icon-color);
+    transition: background-color 180ms ease, color 180ms ease;
+  }
+
+  &__icon-symbol {
+    width: 1.75rem;
+    height: 1.75rem;
+  }
+
+  &__icon[data-variant="lab"] {
+    --home-highlights-icon-color: var(--color-accent-500);
+  }
+
+  &__icon[data-variant="shelf"] {
+    --home-highlights-icon-color: var(--color-success);
+  }
+
+  &__link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.95rem;
+  }
+
+  &__link-icon {
+    width: 1.15rem;
+    height: 1.15rem;
+  }
+}
+
+[data-theme="dark"] {
+  .home-highlights__icon {
+    --home-highlights-icon-bg: color-mix(
+      in srgb,
+      var(--home-highlights-icon-color) 32%,
+      transparent
+    );
+    color: color-mix(
+      in srgb,
+      var(--home-highlights-icon-color) 70%,
+      var(--color-dark-text, #f8fafc)
+    );
+  }
+}

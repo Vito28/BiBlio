@@ -1,0 +1,159 @@
+---
+import Layout from "../layouts/Layout.astro";
+import BookRail from "../components/book/BookRail.astro";
+import type { CartItem } from "../data/cart";
+import type { Book } from "../data/books";
+import { deliveryOptions, initialCart } from "../data/cart";
+import { allBooks, curatedForYou } from "../data/books";
+
+interface DetailedCartItem extends CartItem {
+  book: Book;
+  total: number;
+}
+
+const detailedItems = initialCart
+  .map((item) => {
+    const book = allBooks.find((candidate) => candidate.id === item.bookId);
+    if (!book) return null;
+    return {
+      ...item,
+      book,
+      total: book.price * item.quantity
+    } satisfies DetailedCartItem;
+  })
+  .filter(Boolean) as DetailedCartItem[];
+
+const subtotal = detailedItems.reduce((acc, item) => acc + item.total, 0);
+
+const formatter = new Intl.NumberFormat("id-ID", {
+  style: "currency",
+  currency: "IDR",
+  maximumFractionDigits: 0
+});
+
+const baseUrl = Astro.site ?? Astro.url;
+const canonicalUrl = new URL(Astro.url.pathname, baseUrl).toString();
+
+const structuredData = detailedItems.length
+  ? [
+      {
+        "@context": "https://schema.org",
+        "@type": "ItemList",
+        name: "Keranjang Belanja Biblio",
+        url: canonicalUrl,
+        itemListElement: detailedItems.map((item, index) => ({
+          "@type": "ListItem",
+          position: index + 1,
+          item: {
+            "@type": "Product",
+            name: item.book.title,
+            description: item.book.description,
+            sku: item.book.id,
+            image: new URL(item.book.cover, baseUrl).toString(),
+            category: item.book.categories.join(", "),
+            offers: {
+              "@type": "Offer",
+              priceCurrency: item.book.currency,
+              price: item.book.price,
+              availability: `https://schema.org/${
+                item.book.inventory === "sold-out" ? "OutOfStock" : "InStock"
+              }`
+            }
+          }
+        }))
+      }
+    ]
+  : undefined;
+
+const cartKeywords =
+  "keranjang biblio, belanja buku online, checkout buku digital, rekomendasi buku tambahan";
+---
+
+<Layout
+  title="Keranjang Belanja Biblio"
+  description="Tinjau buku fisik, ebook, dan audiobook di keranjangmu sebelum melanjutkan ke pembayaran."
+  structuredData={structuredData}
+  additionalMeta={[
+    { name: "keywords", content: cartKeywords }
+  ]}
+>
+  <section class="cart-page section">
+    <div class="container cart-page__layout">
+      <div class="cart-page__items">
+        <h1>Keranjang kamu</h1>
+        {detailedItems.length === 0 ? (
+          <p>
+            Keranjangmu masih kosong. Jelajahi <a href="/collections">koleksi Biblio</a> untuk
+            menemukan bacaan baru.
+          </p>
+        ) : (
+          <ul role="list" class="cart-items">
+            {detailedItems.map((item) => (
+              <li class="cart-item surface" data-format={item.format}>
+                <img src={item.book.cover} alt={`Sampul ${item.book.title}`} loading="lazy" />
+                <div>
+                  <h2>{item.book.title}</h2>
+                  <p class="cart-item__author">{item.book.author}</p>
+                  <p class="cart-item__format">Format: {item.format}</p>
+                  <p class="cart-item__price">{formatter.format(item.book.price)}</p>
+                  <div class="cart-item__quantity" aria-label="Jumlah">
+                    <span>Qty {item.quantity}</span>
+                    <button type="button" aria-label={`Hapus ${item.book.title} dari keranjang`}>
+                      Hapus
+                    </button>
+                  </div>
+                </div>
+                <p class="cart-item__total">{formatter.format(item.total)}</p>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+
+      <aside class="cart-summary surface" aria-label="Ringkasan pesanan">
+        <h2>Ringkasan</h2>
+        <dl>
+          <div>
+            <dt>Subtotal</dt>
+            <dd>{formatter.format(subtotal)}</dd>
+          </div>
+          <div>
+            <dt>Perkiraan ongkir</dt>
+            <dd>Ditentukan saat checkout</dd>
+          </div>
+        </dl>
+
+        <section class="cart-delivery" aria-label="Metode pengiriman">
+          <h3>Pilih opsi pengiriman</h3>
+          <ul role="list">
+            {deliveryOptions.map((option) => (
+              <li>
+                <div>
+                  <strong>{option.label}</strong>
+                  <p>{option.estimate}</p>
+                  {option.description && <small>{option.description}</small>}
+                </div>
+                <span>
+                  {option.price === 0 ? "Gratis" : formatter.format(option.price)}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </section>
+
+        <button type="button">Lanjutkan ke pembayaran</button>
+        <p class="cart-summary__note">
+          Pembayaran aman menggunakan VA, QRIS, kartu, dan PayLater pilihanmu.
+        </p>
+      </aside>
+    </div>
+  </section>
+
+  <BookRail
+    title="Rekomendasi tambahan"
+    description="Tambahkan buku populer yang disukai pembaca Biblio."
+    books={curatedForYou}
+    ctaHref="/collections"
+    ctaLabel="Lihat semua koleksi"
+  />
+</Layout>

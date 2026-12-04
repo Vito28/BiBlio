@@ -3,8 +3,10 @@ import Layout from "../layouts/Layout.astro";
 import HomeHero from "../components/home/HomeHero.astro";
 import Highlights from "../components/home/Highlights.astro";
 import BookRail from "../components/book/BookRail.astro";
+import PromoShowcase from "../components/home/PromoShowcase.astro";
 import { curatedForYou, featuredBooks, newArrivals } from "../data/books";
 import { highlights } from "../data/highlights";
+import { registerPromos } from "../data/promos";
 
 const baseUrl = Astro.site ?? Astro.url;
 const canonicalUrl = new URL(Astro.url.pathname, baseUrl).toString();
@@ -65,4 +67,5 @@ const homeKeywords =
     ctaHref="/collections/recommendations"
     ctaLabel="Personalisasi rekomendasi"
   />
+  <PromoShowcase promos={registerPromos} />
 </Layout>

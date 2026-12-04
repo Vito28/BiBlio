@@ -1,0 +1,90 @@
+---
+import {
+  ArrowRight,
+  Check,
+  GraduationCap,
+  Sparkles,
+  Star,
+  UsersRound,
+} from "lucide-astro";
+import type { Promo } from "../../data/promos";
+
+interface Props {
+  promos: Promo[];
+}
+
+const { promos } = Astro.props as Props;
+
+const audienceIcons: Record<Promo["audience"], typeof Sparkles> = {
+  "new-user": Star,
+  student: GraduationCap,
+  community: UsersRound,
+  member: Sparkles,
+};
+---
+
+<section class="promo-showcase section" aria-label="Promo pendaftaran Biblio">
+  <div class="container stack">
+    <header class="promo-showcase__header">
+      <p class="promo-showcase__eyebrow" style="text-align:left;">
+        Promo Aktif
+      </p>
+      <h2 style="text-align:left;">
+        Daftar sekarang dan nikmati benefit khusus member baru
+      </h2>
+      <p style="text-align:left;">
+        Bonus kurasi, kelas literasi, hingga akses komunitas eksklusif untuk
+        membantumu membangun kebiasaan membaca yang konsisten.
+      </p>
+    </header>
+    <div class="promo-showcase__grid">
+      {
+        promos.map((promo) => (
+          <article
+            class="promo-card surface"
+            style={{ "--promo-accent": promo.accent }}
+          >
+            <div class="promo-card__content">
+              <p class="promo-card__label">
+                {promo.discountLabel}
+              </p>
+              <h3>{promo.name}</h3>
+              <p>{promo.description}</p>
+              <ul class="promo-card__perks" role="list">
+                {promo.perks.map((perk) => (
+                  <li class="promo-card__perk">
+                    <span class="promo-card__perk-icon" aria-hidden="true">
+                      <Check stroke-width={2.4} />
+                    </span>
+                    <span>{perk}</span>
+                  </li>
+                ))}
+              </ul>
+              <a class="promo-card__cta" href="/promo/register">
+                {promo.cta}
+                <ArrowRight class="promo-card__cta-icon" aria-hidden="true" stroke-width={2.2} />
+              </a>
+            </div>
+            <div
+              class="promo-card__visual"
+              aria-hidden="true"
+            >
+              {
+                (() => {
+                  const VisualIcon = audienceIcons[promo.audience] ?? Sparkles;
+                  return (
+                    <VisualIcon
+                      class="promo-card__visual-icon"
+                      aria-hidden="true"
+                      stroke-width={2}
+                    />
+                  );
+                })()
+              }
+            </div>
+          </article>
+        ))
+      }
+    </div>
+  </div>
+</section>

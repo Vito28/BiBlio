@@ -1,0 +1,81 @@
+---
+import Layout from "../layouts/Layout.astro";
+import { collectionCategories } from "../data/discovery";
+import { BookOpenCheck, TimerReset } from "lucide-astro";
+
+const baseUrl = Astro.site ?? Astro.url;
+const canonicalUrl = new URL(Astro.url.pathname, baseUrl).toString();
+
+const structuredData = [
+  {
+    "@context": "https://schema.org",
+    "@type": "CollectionPage",
+    name: "Koleksi Biblio",
+    description:
+      "Koleksi pilihan Biblio yang dikurasi untuk mendampingi kebiasaan membaca harian.",
+    url: canonicalUrl,
+    hasPart: collectionCategories.map((collection, index) => ({
+      "@type": "CreativeWorkSeries",
+      name: collection.name,
+      description: collection.description,
+      position: index + 1,
+      numberOfItems: collection.bookCount,
+      url: new URL(`#${collection.id}`, canonicalUrl).toString()
+    }))
+  }
+];
+
+const collectionKeywords =
+  "koleksi buku biblio, kurasi membaca, rekomendasi literasi, buku tematik indonesia";
+---
+
+<Layout
+  title="Koleksi Biblio"
+  description="Jelajahi koleksi pilihan Biblio yang dikurasi untuk mendampingi kebiasaan membaca harianmu."
+  structuredData={structuredData}
+  additionalMeta={[
+    { name: "keywords", content: collectionKeywords }
+  ]}
+>
+  <section class="section discovery">
+    <div class="container stack">
+      <header class="discovery-header">
+        <p class="home-highlights__eyebrow">Koleksi tematik</p>
+        <h1>Koleksi untuk ritme membaca yang lebih tenang</h1>
+        <p>
+          Setiap koleksi dikurasi secara manual oleh tim editor kami, menggabungkan buku fisik,
+          ebook, dan audiobook dalam satu pengalaman literasi.
+        </p>
+      </header>
+
+      <div class="discovery-grid">
+        {collectionCategories.map((collection) => (
+          <article
+            id={collection.id}
+            class="collection-card surface"
+            style={`border-color: ${collection.accent};`}
+          >
+            <div style={`color: ${collection.accent};`}>
+              <BookOpenCheck aria-hidden="true" />
+            </div>
+            <h2>{collection.name}</h2>
+            <p>{collection.description}</p>
+            <dl>
+              <div>
+                <dt>Buku</dt>
+                <dd>{collection.bookCount}</dd>
+              </div>
+              <div>
+                <dt>Waktu baca</dt>
+                <dd>
+                  <TimerReset aria-hidden="true" />
+                  &nbsp;{collection.readingTime}
+                </dd>
+              </div>
+            </dl>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+</Layout>

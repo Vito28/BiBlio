@@ -2,6 +2,7 @@
 import ScrollToTopButton from "../components/button/ScrollToTopButton.astro";
 import Footer from "../components/Footer.astro";
 import Navbar from "../components/Navbar.astro";
+import ChatbotWidget from "../components/chatbot/ChatbotWidget";
 import LoadingOverlay from "../components/utility/LoadingOverlay.astro";
 import "../styles/main.scss";
 
@@ -113,6 +114,7 @@ const extraMeta = Array.isArray(additionalMeta)
       <slot />
     </main>
     <Footer />
+    <ChatbotWidget client:visible />
     <ScrollToTopButton />
   </body>
 </html>

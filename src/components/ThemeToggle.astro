@@ -1,0 +1,114 @@
+---
+import { Moon, Sun } from "lucide-astro";
+---
+
+<button
+  type="button"
+  class="theme-toggle"
+  data-theme-toggle
+  aria-label="Aktifkan mode gelap"
+  title="Aktifkan mode gelap"
+>
+  <span aria-hidden="true" class="theme-toggle__icon">
+    <Sun
+      data-theme-icon="sun"
+      class="theme-toggle__icon-sun"
+      aria-hidden="true"
+      stroke-width={1.6}
+    />
+    <Moon
+      data-theme-icon="moon"
+      class="theme-toggle__icon-moon"
+      aria-hidden="true"
+      stroke-width={1.6}
+      hidden
+    />
+  </span>
+  <span class="visually-hidden">Aktifkan mode gelap</span>
+</button>
+
+<script is:inline>
+  (() => {
+    if (typeof window === "undefined") return;
+
+    const root = document.documentElement;
+    const toggle = document.querySelector("[data-theme-toggle]");
+    if (!toggle) return;
+
+    const sunIcon = toggle.querySelector('[data-theme-icon="sun"]');
+    const moonIcon = toggle.querySelector('[data-theme-icon="moon"]');
+    const hiddenLabel = toggle.querySelector(".visually-hidden");
+    const prefersDark = window.matchMedia("(prefers-color-scheme: dark)");
+
+    const STORAGE_KEY = "biblio-theme";
+
+    const readStoredTheme = () => {
+      try {
+        const stored = window.localStorage.getItem(STORAGE_KEY);
+        return stored === "dark" || stored === "light" ? stored : null;
+      } catch {
+        return null;
+      }
+    };
+
+    const writeStoredTheme = (value) => {
+      if (value !== "dark" && value !== "light") return;
+      try {
+        window.localStorage.setItem(STORAGE_KEY, value);
+      } catch {
+        /* ignore storage write issues */
+      }
+    };
+
+    const applyLabel = (theme) => {
+      if (theme !== "dark" && theme !== "light") return;
+      const label =
+        theme === "dark" ? "Aktifkan mode terang" : "Aktifkan mode gelap";
+      toggle.setAttribute("aria-label", label);
+      toggle.setAttribute("title", label);
+      if (hiddenLabel) hiddenLabel.textContent = label;
+    };
+
+    const applyIcon = (theme) => {
+      if (theme !== "dark" && theme !== "light") return;
+      if (sunIcon instanceof SVGElement)
+        sunIcon.toggleAttribute("hidden", theme === "dark");
+      if (moonIcon instanceof SVGElement)
+        moonIcon.toggleAttribute("hidden", theme !== "dark");
+    };
+
+    const setTheme = (theme) => {
+      if (theme !== "dark" && theme !== "light") return;
+      root.dataset.theme = theme;
+      applyLabel(theme);
+      applyIcon(theme);
+      writeStoredTheme(theme);
+    };
+
+    const storedTheme = readStoredTheme();
+    const currentTheme = root.dataset.theme;
+    const initialTheme =
+      currentTheme === "dark" || currentTheme === "light"
+        ? currentTheme
+        : (storedTheme ?? (prefersDark.matches ? "dark" : "light"));
+
+    setTheme(initialTheme);
+
+    const handleMediaChange = (event) => {
+      const stored = readStoredTheme();
+      if (stored) return;
+      setTheme(event.matches ? "dark" : "light");
+    };
+
+    if (typeof prefersDark.addEventListener === "function") {
+      prefersDark.addEventListener("change", handleMediaChange);
+    } else if (typeof prefersDark.addListener === "function") {
+      prefersDark.addListener(handleMediaChange);
+    }
+
+    toggle.addEventListener("click", () => {
+      const nextTheme = root.dataset.theme === "dark" ? "light" : "dark";
+      setTheme(nextTheme);
+    });
+  })();
+</script>

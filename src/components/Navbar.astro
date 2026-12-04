@@ -1,0 +1,221 @@
+---
+import { ChevronDown, Search } from "lucide-astro";
+import ThemeToggle from "./ThemeToggle.astro";
+import { categoryNav, primaryNav } from "../data/navigation";
+
+const navigationId = "global-navigation";
+const categoryPanelId = "category-navigation";
+---
+
+<header class="navbar" data-navbar>
+  <div class="navbar__top container">
+    <a class="navbar__brand" href="/" aria-label="Beranda Biblio">
+      <span class="navbar__brand-mark" aria-hidden="true">
+        B
+      </span>
+      <span class="navbar__brand-text">Biblio</span>
+    </a>
+
+    <form class="navbar__search" action="/search" method="get" role="search">
+      <label class="visually-hidden" for="navbar-search">
+        Cari judul, penulis, atau tema
+      </label>
+      <input
+        id="navbar-search"
+        name="q"
+        type="search"
+        placeholder="Cari judul, penulis, tema..."
+        aria-label="Cari judul, penulis, atau tema"
+      />
+      <button type="submit" aria-label="Cari" class="navbar__search-button">
+        <Search class="navbar__search-icon" aria-hidden="true" stroke-width={2} />
+      </button>
+    </form>
+
+    <div class="navbar__actions">
+      <ThemeToggle />
+      <a class="navbar__action" href="/signin">
+        Masuk
+      </a>
+      <a class="navbar__cta" href="/signup">
+        Daftar
+      </a>
+    </div>
+
+    <button
+      class="navbar__menu-toggle"
+      type="button"
+      aria-controls={navigationId}
+      aria-expanded="false"
+      data-menu-toggle
+    >
+      <span class="navbar__menu-icon" aria-hidden="true">
+        <span />
+        <span />
+        <span />
+      </span>
+      <span class="visually-hidden">Buka navigasi</span>
+    </button>
+  </div>
+
+  <nav
+    id={navigationId}
+    class="navbar__nav"
+    aria-label="Navigasi utama"
+    data-open="false"
+    data-nav-panel
+  >
+    <div class="container navbar__nav-inner">
+      <ul class="navbar__primary" role="list">
+        {primaryNav.map((item) => (
+          <li>
+            <a href={item.href}>{item.label}</a>
+          </li>
+        ))}
+      </ul>
+
+      <div class="navbar__categories">
+        <button
+          type="button"
+          class="navbar__categories-toggle"
+          aria-controls={categoryPanelId}
+          aria-expanded="false"
+          data-category-toggle
+        >
+          Kategori
+          <ChevronDown
+            class="navbar__categories-icon"
+            aria-hidden="true"
+            stroke-width={2}
+          />
+        </button>
+        <div
+          id={categoryPanelId}
+          class="navbar__categories-panel"
+          data-open="false"
+          role="region"
+          aria-label="Kategori buku"
+          data-category-panel
+        >
+          {categoryNav.map((section) => (
+            <div class="navbar__category-group">
+              <p class="navbar__category-title">{section.label}</p>
+              <ul role="list">
+                {section.links.map((link) => (
+                  <li>
+                    <a href={link.href}>{link.label}</a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <div class="navbar__mobile-panel" data-open="false" data-mobile-panel>
+    <div class="navbar__mobile-content">
+      <ul class="navbar__mobile-links" role="list">
+        {primaryNav.map((item) => (
+          <li>
+            <a href={item.href} data-close-menu>
+              {item.label}
+            </a>
+          </li>
+        ))}
+      </ul>
+
+      <div class="navbar__mobile-categories">
+        {categoryNav.map((section) => (
+          <details>
+            <summary>{section.label}</summary>
+            <ul role="list">
+              {section.links.map((link) => (
+                <li>
+                  <a href={link.href} data-close-menu>
+                    {link.label}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </details>
+        ))}
+      </div>
+    </div>
+  </div>
+</header>
+
+<script is:inline>
+  (() => {
+    if (typeof window === 'undefined') return;
+
+    const navbar = document.querySelector('[data-navbar]');
+    if (!navbar) return;
+
+    const menuToggle = navbar.querySelector('[data-menu-toggle]');
+    const navPanel = navbar.querySelector('[data-nav-panel]');
+    const mobilePanel = navbar.querySelector('[data-mobile-panel]');
+    const categoryToggle = navbar.querySelector('[data-category-toggle]');
+    const categoryPanel = navbar.querySelector('[data-category-panel]');
+    const menuLinks = navbar.querySelectorAll('[data-close-menu]');
+    const navLabel = menuToggle?.querySelector('.visually-hidden');
+
+    const updateMenuState = (open) => {
+      if (menuToggle) menuToggle.setAttribute('aria-expanded', String(open));
+      if (navPanel) navPanel.setAttribute('data-open', String(open));
+      if (mobilePanel) mobilePanel.setAttribute('data-open', String(open));
+      if (navLabel) {
+        navLabel.textContent = open ? 'Tutup navigasi' : 'Buka navigasi';
+      }
+      if (!open) {
+        if (mobilePanel) {
+          mobilePanel.querySelectorAll('details').forEach((detail) => {
+            detail.open = false;
+          });
+        }
+      }
+    };
+
+    const updateCategoryState = (open) => {
+      if (categoryToggle) categoryToggle.setAttribute('aria-expanded', String(open));
+      if (categoryPanel) categoryPanel.setAttribute('data-open', String(open));
+    };
+
+    menuToggle?.addEventListener('click', () => {
+      const isExpanded = menuToggle.getAttribute('aria-expanded') === 'true';
+      updateMenuState(!isExpanded);
+    });
+
+    menuLinks.forEach((link) => {
+      link.addEventListener('click', () => updateMenuState(false));
+    });
+
+    categoryToggle?.addEventListener('click', () => {
+      const isExpanded = categoryToggle.getAttribute('aria-expanded') === 'true';
+      updateCategoryState(!isExpanded);
+    });
+
+    document.addEventListener('click', (event) => {
+      if (!(event.target instanceof Node)) return;
+      if (!navbar.contains(event.target)) {
+        updateMenuState(false);
+        updateCategoryState(false);
+      }
+    });
+
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape') {
+        updateMenuState(false);
+        updateCategoryState(false);
+      }
+    });
+
+    const mq = window.matchMedia('(min-width: 992px)');
+    mq.addEventListener('change', (event) => {
+      if (event.matches) {
+        updateMenuState(false);
+      }
+    });
+  })();
+</script>

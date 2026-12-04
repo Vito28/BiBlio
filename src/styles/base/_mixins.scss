@@ -1,0 +1,49 @@
+@use "sass:map";
+@use "./tokens" as tokens;
+
+@mixin respond($breakpoint) {
+  $queries: (
+    "xs": 24rem,
+    "sm": 36rem,
+    "md": 48rem,
+    "lg": 64rem,
+    "xl": 80rem
+  );
+
+  $size: map.get($queries, $breakpoint);
+
+  @if $size {
+    @media (min-width: $size) {
+      @content;
+    }
+  } @else {
+    @warn "Unknown breakpoint `#{$breakpoint}`. Available: #{map.keys($queries)}.";
+  }
+}
+
+@mixin flex-center($direction: row, $gap: map.get(tokens.$spacing, "sm")) {
+  display: flex;
+  flex-direction: $direction;
+  align-items: center;
+  justify-content: center;
+  gap: $gap;
+}
+
+@mixin container($width: 72rem, $padding: map.get(tokens.$spacing, "lg")) {
+  margin-inline: auto;
+  padding-inline: $padding;
+  max-width: $width;
+  width: 100%;
+}
+
+@mixin clamp-text($lines: 2) {
+  display: -webkit-box;
+  -webkit-line-clamp: $lines;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+@mixin focus-ring($color: map.get(tokens.$colors, "accent-500")) {
+  outline: 2px solid $color;
+  outline-offset: 4px;
+}

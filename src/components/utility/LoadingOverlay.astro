@@ -1,0 +1,41 @@
+<div id="site-loading" class="loading-overlay loading-overlay--active" aria-live="polite">
+  <div class="loading-overlay__spinner" aria-hidden="true"></div>
+  <p class="loading-overlay__label">Memuat pengalaman Biblio...</p>
+</div>
+
+<script is:inline>
+  (() => {
+    if (typeof window === 'undefined') return;
+
+    const overlay = document.getElementById('site-loading');
+    if (!overlay) return;
+
+    const hide = () => {
+      overlay.classList.remove('loading-overlay--active');
+      overlay.setAttribute('aria-hidden', 'true');
+    };
+
+    const show = () => {
+      overlay.classList.add('loading-overlay--active');
+      overlay.removeAttribute('aria-hidden');
+    };
+
+    if (document.readyState === 'complete' || document.readyState === 'interactive') {
+      hide();
+    } else {
+      window.addEventListener('load', hide, { once: true });
+      document.addEventListener(
+        'readystatechange',
+        () => {
+          if (document.readyState === 'interactive') hide();
+        },
+        { once: true }
+      );
+    }
+
+    document.addEventListener('astro:page-load', hide);
+    document.addEventListener('astro:before-preparation', show);
+
+    window.addEventListener('beforeunload', show);
+  })();
+</script>

@@ -1,0 +1,201 @@
+@use "../base/foundation" as foundation;
+
+.footer {
+  background: color-mix(in srgb, var(--color-surface) 94%, transparent);
+  border-top: 1px solid color-mix(in srgb, var(--color-border) 70%, transparent);
+  padding-block: var(--space-xl);
+  margin-top: var(--space-2xl);
+
+  &__inner {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-xl);
+  }
+
+  &__cta {
+    display: grid;
+    gap: var(--space-lg);
+    padding: var(--space-xl);
+    border-radius: var(--radius-lg);
+    background: linear-gradient(135deg, var(--color-primary-500), var(--color-accent-500));
+    color: #fff;
+    box-shadow: var(--shadow-md);
+
+    p {
+      color: rgba(255, 255, 255, 0.8);
+    }
+  }
+
+  &__eyebrow {
+    font-size: 0.85rem;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    margin-bottom: var(--space-sm);
+  }
+
+  &__form {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: var(--space-md);
+
+    input {
+      border-radius: var(--radius-pill);
+      border: none;
+      padding: 0.75rem 1rem;
+      background-color: rgba(255, 255, 255, 0.85);
+      color: #0f172a;
+
+      &::placeholder {
+        color: rgba(15, 23, 42, 0.6);
+      }
+    }
+
+    button {
+      border-radius: var(--radius-pill);
+      padding: 0.75rem 1.6rem;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      background-color: #0f172a;
+      color: #fff;
+      transition: transform 150ms ease, box-shadow 150ms ease;
+
+      &:hover {
+        transform: translateY(-2px);
+        box-shadow: var(--shadow-sm);
+      }
+    }
+  }
+
+  &__navigation {
+    display: grid;
+    gap: var(--space-lg);
+    grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+  }
+
+  &__nav-group {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-sm);
+
+    h3 {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--color-text);
+    }
+
+    ul {
+      display: flex;
+      flex-direction: column;
+      gap: 0.4rem;
+
+      a {
+        color: var(--color-muted);
+        transition: color 150ms ease;
+
+        &:hover {
+          color: var(--color-primary-500);
+        }
+      }
+    }
+  }
+
+  &__base {
+    margin-top: var(--space-xl);
+    padding-top: var(--space-lg);
+    border-top: 1px solid color-mix(in srgb, var(--color-border) 70%, transparent);
+  }
+
+  &__base-inner {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-md);
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  &__brand {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-sm);
+    font-weight: 700;
+    color: var(--color-text);
+  }
+
+  &__brand-mark {
+    display: grid;
+    place-items: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    border-radius: var(--radius-lg);
+    background: linear-gradient(135deg, var(--color-primary-500), var(--color-accent-500));
+    color: #fff;
+  }
+
+  &__brand-name {
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+
+  &__statement {
+    color: var(--color-muted);
+    max-width: 24rem;
+  }
+
+  &__social {
+    display: flex;
+    align-items: center;
+    gap: var(--space-sm);
+
+    a {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 2.5rem;
+      height: 2.5rem;
+      border-radius: 50%;
+      background-color: color-mix(in srgb, var(--color-surface-muted) 80%, transparent);
+      color: var(--color-text);
+      transition: transform 150ms ease, background-color 150ms ease;
+
+      &:hover {
+        transform: translateY(-2px);
+        background-color: color-mix(in srgb, var(--color-primary-500) 14%, transparent);
+      }
+    }
+  }
+
+  &__social-icon {
+    width: 1.1rem;
+    height: 1.1rem;
+  }
+}
+
+@media (max-width: 992px) {
+  .footer__form {
+    grid-template-columns: 1fr;
+  }
+
+  .footer__base-inner {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+
+[data-theme="dark"] {
+  .footer__social a {
+    background-color: color-mix(
+      in srgb,
+      var(--color-surface-muted) 55%,
+      transparent
+    );
+    color: var(--color-text);
+  }
+
+  .footer__social a:hover {
+    background-color: color-mix(
+      in srgb,
+      var(--color-primary-500) 28%,
+      transparent
+    );
+  }
+}

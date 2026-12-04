@@ -1,0 +1,84 @@
+---
+import { ArrowUp } from "lucide-astro";
+
+const radius = 20;
+const circumference = 2 * Math.PI * radius;
+---
+
+<button
+  id="scrollToTopButton"
+  class="scroll-to-top hide"
+  type="button"
+  aria-label="Kembali ke atas"
+  title="Kembali ke atas"
+  data-circumference={circumference}
+>
+  <svg class="scroll-to-top__progress" viewBox="0 0 48 48" aria-hidden="true">
+    <circle
+      class="scroll-to-top__progress-bg"
+      cx="24"
+      cy="24"
+      r={radius}
+      fill="none"
+      stroke-width="3"></circle>
+    <circle
+      class="scroll-to-top__progress-bar"
+      cx="24"
+      cy="24"
+      r={radius}
+      fill="none"
+      stroke-width="3"
+      stroke-dasharray={circumference}
+      stroke-dashoffset={circumference}></circle>
+  </svg>
+
+  <span class="scroll-to-top__icon" aria-hidden="true">
+    <ArrowUp stroke-width={2} />
+  </span>
+</button>
+
+<script>
+  (() => {
+    if (typeof window === "undefined") return;
+
+    const button = document.getElementById("scrollToTopButton");
+    if (!button) return;
+
+    const progressCircle = button.querySelector(
+      ".scroll-to-top__progress-bar",
+    ) as SVGCircleElement | null;
+    const circumferenceValue = Number(button.dataset.circumference) || 125.66;
+
+    const calculateProgress = () => {
+      const { scrollY } = window;
+      const doc = document.documentElement;
+      const maxScroll = doc.scrollHeight - doc.clientHeight;
+      const progress = maxScroll > 0 ? scrollY / maxScroll : 0;
+
+      if (scrollY > 300) {
+        button.classList.add("show");
+        button.classList.remove("hide");
+      } else {
+        button.classList.remove("show");
+        button.classList.add("hide");
+      }
+
+      if (progressCircle) {
+        const offset = circumferenceValue * (1 - Math.min(progress, 1));
+        progressCircle.style.strokeDashoffset = String(offset);
+      }
+    };
+
+    window.addEventListener("scroll", calculateProgress, { passive: true });
+    window.addEventListener("resize", calculateProgress, { passive: true });
+    calculateProgress();
+
+    button.addEventListener("click", (event) => {
+      event.preventDefault();
+      window.scrollTo({
+        top: 0,
+        behavior: "smooth",
+      });
+    });
+  })();
+</script>

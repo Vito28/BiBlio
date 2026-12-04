@@ -1,0 +1,40 @@
+@use "sass:map";
+@use "sass:string";
+@use "./tokens" as tokens;
+
+:root {
+  @each $name, $value in tokens.$colors {
+    @if string.index($name, "dark-") == null {
+      --color-#{$name}: #{$value};
+    }
+  }
+
+  @each $name, $value in tokens.$fonts {
+    --font-#{$name}: #{$value};
+  }
+
+  @each $name, $value in tokens.$spacing {
+    --space-#{$name}: #{$value};
+  }
+
+  @each $name, $value in tokens.$radius {
+    --radius-#{$name}: #{$value};
+  }
+
+  @each $name, $value in tokens.$shadows {
+    --shadow-#{$name}: #{$value};
+  }
+
+  color-scheme: light;
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+
+  --color-background: #{map.get(tokens.$colors, "dark-background")};
+  --color-surface: #{map.get(tokens.$colors, "dark-surface")};
+  --color-surface-muted: #{map.get(tokens.$colors, "dark-surface-muted")};
+  --color-muted: #{map.get(tokens.$colors, "dark-muted")};
+  --color-text: #{map.get(tokens.$colors, "dark-text")};
+  --color-border: #{map.get(tokens.$colors, "dark-border")};
+}

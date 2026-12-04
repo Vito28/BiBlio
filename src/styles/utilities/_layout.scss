@@ -1,0 +1,19 @@
+@use "./../base/foundation" as foundation;
+
+.container {
+  @include foundation.container();
+}
+
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-lg);
+}
+
+.section {
+  padding-block: var(--space-xl);
+}
+
+.section--muted {
+  background-color: var(--color-surface-muted);
+}

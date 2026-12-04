@@ -1,0 +1,33 @@
+@use "sass:map";
+@use "./foundation" as foundation;
+
+body {
+  font-family: var(--font-body);
+  color: var(--color-text);
+  background-color: var(--color-background);
+  line-height: 1.6;
+  letter-spacing: 0.015em;
+}
+
+main {
+  min-height: 60vh;
+}
+
+a {
+  transition: color 150ms ease, opacity 150ms ease;
+
+  &:focus-visible {
+    @include foundation.focus-ring(map.get(foundation.$colors, "accent-500"));
+  }
+}
+
+.surface {
+  background-color: var(--color-surface);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-sm);
+}
+
+.surface-muted {
+  background-color: var(--color-surface-muted);
+  border-radius: var(--radius-md);
+}

@@ -1,0 +1,118 @@
+---
+import ScrollToTopButton from "../components/button/ScrollToTopButton.astro";
+import Footer from "../components/Footer.astro";
+import Navbar from "../components/Navbar.astro";
+import LoadingOverlay from "../components/utility/LoadingOverlay.astro";
+import "../styles/main.scss";
+
+export interface LayoutProps {
+  title: string;
+  description?: string;
+  canonical?: string;
+  ogImage?: string;
+  ogType?: string;
+  noIndex?: boolean;
+  structuredData?: Record<string, unknown> | Array<Record<string, unknown>>;
+  additionalMeta?: Array<Record<string, string>>;
+}
+
+const {
+  title,
+  description,
+  canonical,
+  ogImage,
+  ogType = "website",
+  noIndex = false,
+  structuredData,
+  additionalMeta = [],
+} = Astro.props as LayoutProps;
+
+const defaultDescription =
+  "Biblio menghadirkan ekosistem membaca modern dengan koleksi kurasi, kelas literasi, dan komunitas aktif.";
+
+const baseUrl = Astro.site ?? Astro.url;
+const canonicalUrl = canonical ?? new URL(Astro.url.pathname, baseUrl).toString();
+const metaDescription = description ?? defaultDescription;
+
+const absoluteOgImage = ogImage
+  ? ogImage.startsWith("http")
+    ? ogImage
+    : new URL(ogImage, baseUrl).toString()
+  : undefined;
+
+const robotsContent = noIndex ? "noindex, nofollow" : "index, follow";
+
+const ldScripts = Array.isArray(structuredData)
+  ? structuredData.filter(Boolean)
+  : structuredData
+  ? [structuredData]
+  : [];
+
+const extraMeta = Array.isArray(additionalMeta)
+  ? additionalMeta.filter(
+      (entry) =>
+        entry &&
+        typeof entry === "object" &&
+        "content" in entry &&
+        (("name" in entry && entry.name) || ("property" in entry && entry.property))
+    )
+  : [];
+---
+
+<!doctype html>
+<html lang="id" data-theme="light">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={metaDescription} />
+    <meta name="robots" content={robotsContent} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={metaDescription} />
+    <meta property="og:type" content={ogType} />
+    <meta property="og:url" content={canonicalUrl} />
+    <meta property="og:locale" content="id_ID" />
+    <meta property="og:site_name" content="Biblio" />
+    {absoluteOgImage && <meta property="og:image" content={absoluteOgImage} />}
+    <meta name="twitter:card" content={absoluteOgImage ? "summary_large_image" : "summary"} />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={metaDescription} />
+    {absoluteOgImage && <meta name="twitter:image" content={absoluteOgImage} />}
+    <link rel="canonical" href={canonicalUrl} />
+    <meta name="theme-color" content="#2d4bc9" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:wght@400;700&family=Source+Sans+3:wght@400;500;600;700&display=swap"
+    />
+    {extraMeta.map((entry) => (
+      <meta {...entry} />
+    ))}
+    {ldScripts.map((schema) => (
+      <script type="application/ld+json" set:html={JSON.stringify(schema)} />
+    ))}
+    <script is:inline>
+      (() => {
+        try {
+          const storedTheme = window.localStorage.getItem("biblio-theme");
+          const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+          const theme = storedTheme ?? (prefersDark ? "dark" : "light");
+          document.documentElement.dataset.theme = theme;
+        } catch {
+          document.documentElement.dataset.theme = "light";
+        }
+      })();
+    </script>
+  </head>
+  <body>
+    <LoadingOverlay />
+    <Navbar />
+    <main id="main-content" tabindex="-1">
+      <slot />
+    </main>
+    <Footer />
+    <ScrollToTopButton />
+  </body>
+</html>

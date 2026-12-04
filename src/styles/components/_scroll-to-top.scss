@@ -1,0 +1,145 @@
+@use "sass:math";
+@use "../base/foundation" as foundation;
+
+$size: 3rem;
+$progress-radius: 20;
+$progress-circumference: 2 * $progress-radius * math.$pi;
+
+.scroll-to-top {
+  position: fixed;
+  bottom: calc(var(--space-lg) + 1.25rem);
+  right: var(--space-lg);
+  width: $size;
+  height: $size;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: linear-gradient(135deg, var(--color-primary-500), var(--color-accent-500));
+  color: #fff;
+  box-shadow: var(--shadow-md, 0 6px 18px rgba(0,0,0,0.12));
+  border: none;
+  cursor: pointer;
+  z-index: 1000;
+  padding: 0;
+  overflow: hidden;
+  transform-origin: center;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(10px) scale(.98);
+  transition: opacity 180ms cubic-bezier(.2,.8,.2,1), transform 180ms cubic-bezier(.2,.8,.2,1), visibility 180ms;
+
+  &:focus {
+    outline: none;
+  }
+
+  &:focus-visible {
+    box-shadow: 0 0 0 3px rgba(59,130,246,0.18), var(--shadow-md, 0 6px 18px rgba(0,0,0,0.12));
+  }
+
+  &.show {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0) scale(1);
+    pointer-events: auto;
+  }
+
+  &.hide {
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(20px) scale(0.86);
+    pointer-events: none;
+  }
+
+  /* progress svg sits under the icon */
+  &__progress {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    transform: rotate(-90deg);
+    pointer-events: none;
+  }
+
+  &__progress-bg,
+  &__progress-bar {
+    cx: 24;
+    cy: 24;
+    r: $progress-radius;
+    fill: none;
+    stroke-width: 3;
+  }
+
+  &__progress-bg {
+    stroke: rgba(255,255,255,0.12);
+  }
+
+  &__progress-bar {
+    stroke: rgba(255,255,255,0.98);
+    stroke-linecap: round;
+    transition: stroke-dashoffset 120ms linear;
+    stroke-dasharray: #{$progress-circumference};
+    stroke-dashoffset: #{$progress-circumference};
+  }
+
+  &__icon {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.25rem;
+    height: 1.25rem;
+    transition: transform 240ms cubic-bezier(.2,.8,.2,1);
+    color: inherit;
+  }
+
+  &:hover {
+    transform: translateY(-6px) scale(1.02);
+    box-shadow: 0 10px 26px rgba(0,0,0,0.18);
+  }
+
+  &:active {
+    transform: translateY(-3px) scale(.99);
+  }
+
+  &:hover .scroll-to-top__icon {
+    transform: translateY(-4px);
+    animation: st-bounce 700ms ease-in-out infinite;
+  }
+}
+
+@keyframes st-bounce {
+  0%,100% { transform: translateY(-2px); }
+  50% { transform: translateY(-6px); }
+}
+
+/* Dark theme adjustments */
+[data-theme="dark"] {
+  .scroll-to-top {
+    background: linear-gradient(135deg, var(--color-primary-700, #1e3a8a), var(--color-accent-700, #0ea5a4));
+    box-shadow: 0 6px 18px rgba(0,0,0,0.45);
+  }
+
+  .scroll-to-top__progress-bg { stroke: rgba(255,255,255,0.08); }
+  .scroll-to-top__progress-bar { stroke: rgba(255,255,255,0.95); }
+}
+
+/* Responsive */
+@media (max-width: 640px) {
+  .scroll-to-top {
+    right: var(--space-md);
+    bottom: var(--space-md);
+    width: 2.75rem;
+    height: 2.75rem;
+  }
+}
+
+/* Accessibility: respect reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  .scroll-to-top,
+  .scroll-to-top__icon,
+  .scroll-to-top__progress-bar {
+    transition: none !important;
+    animation: none !important;
+  }
+}

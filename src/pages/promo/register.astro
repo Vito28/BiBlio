@@ -1,0 +1,242 @@
+---
+import Layout from "../../layouts/Layout.astro";
+import { loyaltyTiers, registerPromos } from "../../data/promos";
+
+const baseUrl = Astro.site ?? Astro.url;
+const canonicalUrl = new URL(Astro.url.pathname, baseUrl).toString();
+
+const structuredData = [
+  {
+    "@context": "https://schema.org",
+    "@type": "OfferCatalog",
+    name: "Program Promo & Registrasi Biblio",
+    url: canonicalUrl,
+    itemListElement: registerPromos.map((promo, index) => ({
+      "@type": "Offer",
+      position: index + 1,
+      name: promo.name,
+      description: promo.description,
+      availabilityEnds: promo.validUntil,
+      category: promo.audience,
+    })),
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "ItemList",
+    name: "Level loyalitas Biblio",
+    url: new URL("#loyalty-tiers", canonicalUrl).toString(),
+    itemListElement: loyaltyTiers.map((tier, index) => ({
+      "@type": "ListItem",
+      position: index + 1,
+      name: tier.title,
+      description: tier.benefits.join(" "),
+      url: new URL(`#${tier.id}`, canonicalUrl).toString(),
+    })),
+  },
+];
+
+const registerKeywords =
+  "promo registrasi biblio, diskon pembaca baru, loyalty program, benefit membership buku";
+---
+
+<Layout
+  title="Program Promo & Registrasi Biblio"
+  description="Aktifkan akun Biblio dan nikmati promo eksklusif untuk pembaca baru, pelajar, serta komunitas membaca."
+  ogType="product"
+  structuredData={structuredData}
+  additionalMeta={[{ name: "keywords", content: registerKeywords }]}
+>
+  <section class="promo-register section section--muted">
+    <div class="container promo-register__hero">
+      <div>
+        <p class="promo-register__eyebrow" style="margin-bottom:0.5rem;">
+          Promo registrasi
+        </p>
+        <h1 style="margin-bottom:1rem;line-height:1.2;">
+          Mulai perjalanan membaca dengan bonus eksklusif
+        </h1>
+        <p
+          style="font-size:1.05rem;line-height:1.6;color:var(--color-muted);max-width:500px;"
+        >
+          Aktifkan akun Biblio dan pilih promo yang paling sesuai. Semua paket
+          dirancang untuk mendukung kebiasaan membaca yang ringan namun
+          konsisten.
+        </p>
+      </div>
+      <ul class="promo-register__stats" role="list">
+        <li>
+          <span>35%</span>
+          <p>Diskon maksimum untuk member baru</p>
+        </li>
+        <li>
+          <span>30 Hari</span>
+          <p>Akses audiobook premium tanpa biaya</p>
+        </li>
+        <li>
+          <span>6x</span>
+          <p>Kelas Reading Lab tersedia setiap bulan</p>
+        </li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="promo-register section">
+    <div class="container">
+      <header>
+        <h2>Pilih paket yang sesuai untukmu</h2>
+        <p>
+          Setiap paket dirancang dengan benefit khusus untuk mendukung
+          perjalanan membaca yang berbeda.
+        </p>
+      </header>
+      <div class="promo-register__grid">
+        {
+          registerPromos.map((promo) => (
+            <article
+              id={promo.id}
+              class="promo-register__card surface"
+              style={`border-color: ${promo.accent};`}
+            >
+              <header>
+                <p style={`color: ${promo.accent};`}>{promo.discountLabel}</p>
+                <h2>{promo.name}</h2>
+                <p class="promo-register__valid">
+                  Berlaku sampai{" "}
+                  {new Date(promo.validUntil).toLocaleDateString("id-ID", {
+                    day: "numeric",
+                    month: "long",
+                    year: "numeric",
+                  })}
+                </p>
+              </header>
+              <p>{promo.description}</p>
+              <ul role="list">
+                {promo.perks.map((perk) => (
+                  <li style="display:flex;align-items:flex-start;gap:0.5rem;">
+                    <svg
+                      width="18"
+                      height="18"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2.5"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      style="flex-shrink:0;margin-top:0.15rem;color:var(--color-primary-500);"
+                    >
+                      <polyline points="20 6 9 17 4 12" />
+                    </svg>
+                    <span>{perk}</span>
+                  </li>
+                ))}
+              </ul>
+              <div style="flex:1;" />
+              {promo.code && (
+                <div class="promo-register__code">
+                  <span>Kode promo</span>
+                  <strong>{promo.code}</strong>
+                </div>
+              )}
+              <a href="#promo-form" class="promo-register__cta">
+                {promo.cta}
+              </a>
+            </article>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <section id="promo-form" class="promo-register section">
+    <div class="container promo-register__form surface">
+      <div>
+        <h2>Daftarkan akunmu sekarang</h2>
+        <p>
+          Lengkapi data singkat berikut. Tim kami akan mengirimkan email panduan
+          aktivasi dalam 24 jam.
+        </p>
+      </div>
+      <form>
+        <div class="promo-register__form-grid">
+          <label>
+            <span>Nama lengkap</span>
+            <input
+              type="text"
+              name="fullName"
+              placeholder="Nama kamu"
+              required
+            />
+          </label>
+          <label>
+            <span>Email</span>
+            <input
+              type="email"
+              name="email"
+              placeholder="nama@contoh.com"
+              required
+            />
+          </label>
+          <label>
+            <span>Nomor HP</span>
+            <input
+              type="tel"
+              name="phone"
+              placeholder="08xxxxxxxxxx"
+              required
+            />
+          </label>
+          <label>
+            <span>Peran</span>
+            <select name="audience">
+              <option value="new-user">Pembaca baru</option>
+              <option value="student">Pelajar / Mahasiswa</option>
+              <option value="community">Komunitas membaca</option>
+            </select>
+          </label>
+        </div>
+        <label class="promo-register__message">
+          <span>Ceritakan kebutuhanmu</span>
+          <textarea
+            name="message"
+            rows="4"
+            placeholder="Kelas literasi, pengadaan buku komunitas, dsb."
+          ></textarea>
+        </label>
+        <button type="submit">Kirim pengajuan</button>
+      </form>
+    </div>
+  </section>
+
+  <section id="loyalty-tiers" class="promo-register section section--muted">
+    <div class="container promo-register__tiers">
+      <header>
+        <h2>Level loyalitas Biblio</h2>
+        <p>
+          Dapatkan benefit tambahan seiring waktu membaca dan transaksi kamu di
+          Biblio. Penghitungan dilakukan otomatis setiap akhir bulan.
+        </p>
+      </header>
+      <div class="promo-register__tier-grid">
+        {
+          loyaltyTiers.map((tier) => (
+            <article
+              id={tier.id}
+              class="promo-register__tier"
+              style={`border-color: ${tier.color};`}
+            >
+              <h3>{tier.title}</h3>
+              <p class="promo-register__threshold">
+                Mulai dari Rp{tier.threshold.toLocaleString("id-ID")}
+              </p>
+              <ul role="list">
+                {tier.benefits.map((benefit) => (
+                  <li>{benefit}</li>
+                ))}
+              </ul>
+            </article>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+</Layout>

@@ -1,0 +1,83 @@
+---
+import Layout from "../../layouts/Layout.astro";
+import { promoHighlights } from "../../data/discovery";
+import { TicketPercent, Users } from "lucide-astro";
+
+const baseUrl = Astro.site ?? Astro.url;
+const canonicalUrl = new URL(Astro.url.pathname, baseUrl).toString();
+
+const structuredData = [
+  {
+    "@context": "https://schema.org",
+    "@type": "OfferCatalog",
+    name: "Promo & Program Biblio",
+    url: canonicalUrl,
+    itemListElement: promoHighlights.map((promo, index) => ({
+      "@type": "Offer",
+      position: index + 1,
+      name: promo.title,
+      description: promo.summary,
+      category: promo.audience,
+      url: new URL(promo.ctaHref, baseUrl).toString()
+    }))
+  }
+];
+
+const promoKeywords =
+  "promo buku biblio, diskon buku, paket membaca, loyalitas biblio, program literasi";
+---
+
+<Layout
+  title="Promo & Program Biblio"
+  description="Promo aktif, program loyalitas, dan paket kurasi untuk memulai pengalaman membaca di Biblio."
+  ogType="article"
+  structuredData={structuredData}
+  additionalMeta={[
+    { name: "keywords", content: promoKeywords }
+  ]}
+>
+  <section class="section discovery">
+    <div class="container stack">
+      <header class="discovery-header">
+        <p class="home-highlights__eyebrow">Promo aktif</p>
+        <h1>Program untuk mengawali pengalaman membaca di Biblio</h1>
+        <p>
+          Pilih paket yang selaras dengan kebutuhanmu. Semua promo dapat dikombinasikan dengan poin loyalitas dan
+          berlaku untuk buku fisik maupun digital.
+        </p>
+      </header>
+
+      <div class="discovery-grid">
+        {promoHighlights.map((promo) => (
+          <article
+            id={promo.id}
+            class="promo-panel surface"
+            style={`border-color: ${promo.accent};`}
+          >
+            <span>{promo.audience}</span>
+            <h2>{promo.title}</h2>
+            <p>{promo.summary}</p>
+            <a href={promo.ctaHref} style={`border-color: ${promo.accent}; color: ${promo.accent}; text-align: center;`} >
+              {promo.ctaLabel}
+            </a>
+          </article>
+        ))}
+      </div>
+
+      <aside class="promo-panel surface">
+        <header>
+          <TicketPercent aria-hidden="true" />
+          <strong>Tips mengoptimalkan promo</strong>
+        </header>
+        <ul role="list">
+          <li>Aktifkan Biblio Pro untuk menggandakan poin loyalitas.</li>
+          <li>Gabungkan promo dengan kode registrasi komunitas untuk diskon tambahan.</li>
+          <li>Ikuti event Reading Lab agar mendapat voucher buku mingguan.</li>
+        </ul>
+        <footer>
+          <Users aria-hidden="true" /> Program baru diperbarui setiap awal bulan.
+        </footer>
+      </aside>
+    </div>
+  </section>
+</Layout>

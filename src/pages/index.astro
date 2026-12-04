@@ -2,6 +2,8 @@
 import Layout from "../layouts/Layout.astro";
 import HomeHero from "../components/home/HomeHero.astro";
 import Highlights from "../components/home/Highlights.astro";
+import BookRail from "../components/book/BookRail.astro";
+import { curatedForYou, featuredBooks, newArrivals } from "../data/books";
 import { highlights } from "../data/highlights";
 
 const baseUrl = Astro.site ?? Astro.url;
@@ -44,4 +46,23 @@ const homeKeywords =
 >
   <HomeHero />
   <Highlights items={highlights} />
+  <BookRail
+    title="Kurasi Minggu Ini"
+    description="Pilihan tim kurator untuk kamu yang ingin membangun ritual membaca ringan setiap hari."
+    books={featuredBooks}
+  />
+  <BookRail
+    title="Rilis Baru"
+    description="Edisi terbaru yang baru saja tiba di rak Biblio."
+    books={newArrivals}
+    ctaHref="/collections/new"
+    ctaLabel="Jelajahi rilis baru"
+  />
+  <BookRail
+    title="Direkomendasikan Untukmu"
+    description="Berdasarkan minat pembaca yang senang dengan kebiasaan baru, visual notes, dan petualangan literasi."
+    books={curatedForYou}
+    ctaHref="/collections/recommendations"
+    ctaLabel="Personalisasi rekomendasi"
+  />
 </Layout>

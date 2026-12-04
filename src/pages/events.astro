@@ -1,0 +1,75 @@
+---
+import Layout from "../layouts/Layout.astro";
+import { eventSessions } from "../data/discovery";
+import { CalendarRange, SignalHigh } from "lucide-astro";
+
+const baseUrl = Astro.site ?? Astro.url;
+const canonicalUrl = new URL(Astro.url.pathname, baseUrl).toString();
+
+const structuredData = [
+  {
+    "@context": "https://schema.org",
+    "@type": "ItemList",
+    name: "Agenda Event Biblio",
+    url: canonicalUrl,
+    itemListElement: eventSessions.map((event, index) => ({
+      "@type": "ListItem",
+      position: index + 1,
+      name: event.title,
+      description: event.description,
+      url: new URL(`#${event.id}`, canonicalUrl).toString()
+    }))
+  }
+];
+
+const eventKeywords =
+  "event literasi, reading lab, agenda biblio, komunitas membaca, workshop buku";
+---
+
+<Layout
+  title="Agenda Event Biblio"
+  description="Ikuti sesi Reading Lab, tur perpustakaan, dan story circle yang diselenggarakan oleh Biblio."
+  ogType="event"
+  structuredData={structuredData}
+  additionalMeta={[
+    { name: "keywords", content: eventKeywords }
+  ]}
+>
+  <section class="section discovery">
+    <div class="container stack">
+      <header class="discovery-header">
+        <p class="home-highlights__eyebrow">Event mendatang</p>
+        <h1>Sesi literasi untuk memperkaya kebiasaan membaca</h1>
+        <p>
+          Kami menggelar sesi daring dan luring setiap bulan. Pilih agenda yang selaras dengan
+          target literasimu dan daftarkan diri sebelum kuota penuh.
+        </p>
+      </header>
+
+      <div class="event-list">
+        {eventSessions.map((event) => (
+          <article id={event.id} class="event-card surface">
+            <header>
+              <h2>{event.title}</h2>
+              <div class="event-meta">
+                <span>
+                  <CalendarRange aria-hidden="true" /> {event.date}
+                </span>
+                <span>{event.time}</span>
+                <span>
+                  <SignalHigh aria-hidden="true" /> {event.format === "online" ? "Daring" : "Luring"}
+                </span>
+              </div>
+            </header>
+            <p>{event.description}</p>
+            {event.location && (
+              <p class="event-meta" style="margin-top: 0;">
+                Lokasi: {event.location}
+              </p>
+            )}
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+</Layout>

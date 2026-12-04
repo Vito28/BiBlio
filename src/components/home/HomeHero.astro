@@ -1,0 +1,58 @@
+---
+import { featuredBooks } from "../../data/books";
+
+const heroBook = featuredBooks[0];
+---
+
+<section class="home-hero section section--muted">
+  <div class="container home-hero__layout">
+    <div class="home-hero__content">
+      <p class="home-hero__eyebrow" style="text-align:left;">Biblio Picks</p>
+      <h1>Buku pilihan kurator untuk menemani pagi yang tenang</h1>
+      <p>
+        Temukan bacaan yang dirancang untuk ritme hidup modern. Mulai dari
+        catatan perjalanan, panduan kebiasaan membaca, hingga eksperimen
+        literasi untuk keluarga.
+      </p>
+      <div class="home-hero__cta">
+        <a class="home-hero__cta-primary" href={`/books/${heroBook.slug}`}
+          >Jelajahi Aurora of Wisdom</a
+        >
+        <a class="home-hero__cta-secondary" href="/curations"
+          >Lihat kurasi editor</a
+        >
+      </div>
+      <dl class="home-hero__stats">
+        <div>
+          <dt>Kurasi eksklusif</dt>
+          <dd>40+ setiap bulan</dd>
+        </div>
+        <div>
+          <dt>Komunitas aktif</dt>
+          <dd>12K pembaca</dd>
+        </div>
+        <div>
+          <dt>Book labs</dt>
+          <dd>Setiap Jumat</dd>
+        </div>
+      </dl>
+    </div>
+    <aside class="home-hero__highlight surface" aria-label="Sorotan buku">
+      <img
+        src={heroBook.heroImage ?? heroBook.cover}
+        alt={`Ilustrasi buku ${heroBook.title}`}
+        loading="lazy"
+        style="max-width:320px;max-height:320px;width:100%;height:auto;object-fit:cover;border-radius:1rem;box-shadow:0 4px 24px rgba(0,0,0,0.10);background:var(--color-surface); justify-self:center;"
+      />
+      <div class="home-hero__highlight-meta">
+        <p class="home-hero__badge">Kurasi Minggu Ini</p>
+        <h2>{heroBook.title}</h2>
+        <p class="home-hero__subtitle">{heroBook.subtitle}</p>
+        <p class="home-hero__author">oleh {heroBook.author}</p>
+        <ul role="list">
+          {heroBook.highlights.slice(0, 2).map((item) => <li>{item}</li>)}
+        </ul>
+      </div>
+    </aside>
+  </div>
+</section>

@@ -1,0 +1,44 @@
+---
+import Layout from "../layouts/Layout.astro";
+import HomeHero from "../components/home/HomeHero.astro";
+
+const baseUrl = Astro.site ?? Astro.url;
+const canonicalUrl = new URL(Astro.url.pathname, baseUrl).toString();
+
+const structuredData = [
+  {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    name: "Biblio",
+    url: canonicalUrl,
+    potentialAction: {
+      "@type": "SearchAction",
+      target: new URL("/search?q={search_term_string}", baseUrl).toString(),
+      "query-input": "required name=search_term_string"
+    }
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "Organization",
+    name: "Biblio",
+    url: canonicalUrl,
+    logo: new URL("/favicon.svg", baseUrl).toString()
+  }
+];
+
+const homeKeywords =
+  "biblio, toko buku online, kurasi buku, komunitas membaca, audiobook indonesia";
+---
+
+<Layout
+  title="Biblio - Platform buku modern untuk membaca tanpa batas"
+  description="Temukan buku fisik, digital, dan audiobook dalam satu ekosistem. Kurasi editor, kelas literasi, dan komunitas untuk menemani proses membaca kamu."
+  structuredData={structuredData}
+  additionalMeta={[
+    { name: "keywords", content: homeKeywords },
+    { name: "author", content: "Biblio" }
+  ]}
+  client:visible
+>
+  <HomeHero />
+</Layout>

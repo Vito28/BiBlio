@@ -1,0 +1,118 @@
+.home-hero {
+  &__layout {
+    display: grid;
+    gap: var(--space-xl);
+    align-items: center;
+    grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr));
+  }
+
+  &__content {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-md);
+  }
+
+  &__eyebrow {
+    font-size: 0.8rem;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--color-primary-500);
+  }
+
+  &__cta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-sm);
+    margin-top: var(--space-sm);
+  }
+
+  &__cta-primary,
+  &__cta-secondary {
+    padding: 0.75rem 1.6rem;
+    border-radius: var(--radius-pill);
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    transition: transform 150ms ease, box-shadow 150ms ease;
+  }
+
+  &__cta-primary {
+    background: linear-gradient(135deg, var(--color-primary-500), var(--color-accent-500));
+    color: #fff;
+
+    &:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-sm);
+    }
+  }
+
+  &__cta-secondary {
+    border: 1px solid color-mix(in srgb, var(--color-primary-500) 20%, transparent);
+    color: var(--color-primary-500);
+
+    &:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-sm);
+    }
+  }
+
+  &__stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr));
+    gap: var(--space-md);
+    margin-top: var(--space-lg);
+
+    dt {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.18em;
+      color: var(--color-muted);
+      margin-bottom: 0.4rem;
+    }
+
+    dd {
+      font-size: 1.2rem;
+      font-weight: 700;
+    }
+  }
+
+  &__highlight {
+    display: grid;
+    gap: var(--space-md);
+    padding: var(--space-lg);
+
+    img {
+      width: 100%;
+      border-radius: var(--radius-md);
+      object-fit: cover;
+    }
+
+    ul {
+      display: grid;
+      gap: 0.4rem;
+      color: var(--color-muted);
+    }
+  }
+
+  &__badge {
+    font-size: 0.75rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--color-primary-500);
+  }
+
+  &__subtitle {
+    font-size: 0.95rem;
+    color: var(--color-muted);
+  }
+
+  &__author {
+    font-weight: 600;
+    color: var(--color-text);
+  }
+}
+
+@media (max-width: 768px) {
+  .home-hero__layout {
+    grid-template-columns: 1fr;
+  }
+}

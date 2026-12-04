@@ -1,0 +1,88 @@
+---
+import Layout from "../layouts/Layout.astro";
+import { accountBenefits, signUpFields } from "../data/account";
+
+const baseUrl = Astro.site ?? Astro.url;
+const canonicalUrl = new URL(Astro.url.pathname, baseUrl).toString();
+
+const structuredData = {
+  "@context": "https://schema.org",
+  "@type": "WebPage",
+  name: "Daftar Biblio",
+  url: canonicalUrl,
+  description:
+    "Halaman pendaftaran akun Biblio untuk mengakses rekomendasi buku, audiobook, dan kelas literasi."
+};
+
+const signupKeywords =
+  "daftar biblio, buat akun biblio, daftar komunitas membaca, layanan buku digital";
+---
+
+<Layout
+  title="Daftar Biblio"
+  description="Buat akun Biblio dan temukan rekomendasi buku yang dikurasi khusus untuk kamu."
+  structuredData={structuredData}
+  additionalMeta={[
+    { name: "keywords", content: signupKeywords }
+  ]}
+>
+  <section class="auth-page section">
+    <div class="container auth-page__layout">
+      <aside class="auth-page__intro">
+        <p class="auth-page__eyebrow">Daftar</p>
+        <h1>Mulai perjalanan membaca versi terbaikmu</h1>
+        <p>
+          Dengan akun Biblio kamu bisa menyimpan rak bacaan, mengakses audiobook, dan mengikuti
+          kelas Reading Lab setiap minggu.
+        </p>
+        <ul class="auth-page__benefits" role="list">
+          {accountBenefits.map((benefit) => (
+            <li>
+              <span aria-hidden="true">
+                {benefit.icon === "library" && "📚"}
+                {benefit.icon === "journey" && "🧭"}
+                {benefit.icon === "community" && "🤝"}
+              </span>
+              <div>
+                <strong>{benefit.title}</strong>
+                <p>{benefit.description}</p>
+              </div>
+            </li>
+          ))}
+        </ul>
+      </aside>
+
+      <form class="auth-form surface" aria-labelledby="signup-heading">
+        <h2 id="signup-heading">Buat akun Biblio</h2>
+        <div class="auth-form__fields">
+          {signUpFields.map((field) => (
+            <label for={field.id}>
+              <span>{field.label}</span>
+              <input
+                id={field.id}
+                name={field.id}
+                type={field.type}
+                placeholder={field.placeholder}
+                autocomplete={field.autoComplete}
+                required={field.required}
+              />
+              {field.helperText && <small>{field.helperText}</small>}
+            </label>
+          ))}
+        </div>
+        <label class="auth-form__policy">
+          <input type="checkbox" name="newsletter" />
+          <span>Ikuti newsletter rekomendasi mingguan</span>
+        </label>
+        <button type="submit">Daftar sekarang</button>
+        <p class="auth-form__note">
+          Dengan mendaftar, kamu menyetujui <a href="/terms">Syarat & Ketentuan</a> serta{" "}
+          <a href="/privacy">Kebijakan Privasi</a> Biblio.
+        </p>
+        <p class="auth-form__switch">
+          Sudah punya akun? <a href="/signin">Masuk di sini</a>
+        </p>
+      </form>
+    </div>
+  </section>
+</Layout>

@@ -1,0 +1,79 @@
+---
+import Layout from "../layouts/Layout.astro";
+import { signInFields } from "../data/account";
+
+const baseUrl = Astro.site ?? Astro.url;
+const canonicalUrl = new URL(Astro.url.pathname, baseUrl).toString();
+
+const structuredData = {
+  "@context": "https://schema.org",
+  "@type": "WebPage",
+  name: "Masuk ke Biblio",
+  url: canonicalUrl,
+  description:
+    "Halaman masuk Biblio untuk melanjutkan membaca, menyimpan catatan, dan bergabung dengan komunitas."
+};
+
+const signinKeywords =
+  "masuk biblio, login biblio, akun pembaca biblio, akses komunitas literasi";
+---
+
+<Layout
+  title="Masuk ke Biblio"
+  description="Masuk untuk melanjutkan membaca, menyimpan catatan, dan mengakses komunitas Biblio."
+  structuredData={structuredData}
+  additionalMeta={[
+    { name: "keywords", content: signinKeywords }
+  ]}
+>
+  <section class="auth-page section">
+    <div class="container auth-page__layout auth-page__layout--reverse">
+      <form class="auth-form surface" aria-labelledby="signin-heading">
+        <h1 id="signin-heading">Masuk ke akunmu</h1>
+        <p class="auth-form__subtitle">
+          Selamat datang kembali. Lanjutkan sesi membaca dan lihat kurasi terbaru untukmu.
+        </p>
+        <div class="auth-form__fields">
+          {signInFields.map((field) => (
+            <label for={field.id}>
+              <span>{field.label}</span>
+              <input
+                id={field.id}
+                name={field.id}
+                type={field.type}
+                placeholder={field.placeholder}
+                autocomplete={field.autoComplete}
+                required={field.required}
+              />
+            </label>
+          ))}
+        </div>
+        <div class="auth-form__options">
+          <label>
+            <input type="checkbox" name="remember" />
+            <span>Ingat saya di perangkat ini</span>
+          </label>
+          <a href="/support">Lupa kata sandi?</a>
+        </div>
+        <button type="submit">Masuk</button>
+        <p class="auth-form__switch">
+          Baru di Biblio? <a href="/signup">Daftar sekarang</a>
+        </p>
+      </form>
+
+      <aside class="auth-page__intro">
+        <p class="auth-page__eyebrow">Modul membaca</p>
+        <h2>Rancang target membaca sesuai ritme hidupmu</h2>
+        <p>
+          Aktifkan Reading Journey dan lihat statistik membaca harian, target mingguan, serta temukan
+          rekomendasi baru setelah setiap buku selesai dibaca.
+        </p>
+        <ul class="auth-page__feature-list" role="list">
+          <li>Sinkron catatan dan highlight di semua perangkat</li>
+          <li>Undangan otomatis ke sesi diskusi mingguan</li>
+          <li>Integrasi kalender pribadi untuk jadwal membaca</li>
+        </ul>
+      </aside>
+    </div>
+  </section>
+</Layout>

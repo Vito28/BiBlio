@@ -1,0 +1,116 @@
+.auth-page {
+  &__layout {
+    display: grid;
+    gap: var(--space-xl);
+    align-items: start;
+    grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr));
+  }
+
+  &__layout--reverse {
+    @media (min-width: 900px) {
+      grid-auto-flow: dense;
+
+      .auth-form {
+        order: 2;
+      }
+    }
+  }
+
+  &__intro {
+    display: grid;
+    gap: var(--space-md);
+  }
+
+  &__eyebrow {
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 0.24em;
+    color: var(--color-primary-500);
+  }
+
+  &__benefits,
+  &__feature-list {
+    display: grid;
+    gap: var(--space-sm);
+
+    li {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: var(--space-sm);
+      align-items: start;
+      padding: var(--space-sm);
+      border-radius: var(--radius-md);
+      background-color: color-mix(in srgb, var(--color-surface-muted) 60%, transparent);
+    }
+  }
+}
+
+.auth-form {
+  display: grid;
+  gap: var(--space-md);
+  padding: var(--space-xl);
+  border-radius: var(--radius-lg);
+  border: 1px solid color-mix(in srgb, var(--color-border) 80%, transparent);
+
+  &__subtitle {
+    color: var(--color-muted);
+  }
+
+  &__fields {
+    display: grid;
+    gap: var(--space-md);
+
+    label {
+      display: grid;
+      gap: 0.4rem;
+      font-size: 0.9rem;
+      color: var(--color-muted);
+    }
+  }
+
+  &__policy,
+  &__options {
+    display: flex;
+    align-items: center;
+    gap: var(--space-sm);
+    font-size: 0.9rem;
+    color: var(--color-muted);
+  }
+
+  input,
+  select {
+    padding: 0.75rem;
+    border-radius: var(--radius-md);
+    border: 1px solid color-mix(in srgb, var(--color-border) 80%, transparent);
+    background-color: var(--color-surface);
+    color: var(--color-text);
+  }
+
+  small {
+    font-size: 0.75rem;
+    color: var(--color-muted);
+  }
+
+  button[type="submit"] {
+    padding: 0.75rem 1.6rem;
+    border-radius: var(--radius-pill);
+    background: linear-gradient(135deg, var(--color-primary-500), var(--color-accent-500));
+    color: #fff;
+    font-weight: 600;
+  }
+
+  &__note {
+    font-size: 0.8rem;
+    color: var(--color-muted);
+  }
+
+  &__switch {
+    font-size: 0.9rem;
+  }
+}
+
+@media (max-width: 720px) {
+  .auth-form {
+    padding: var(--space-lg);
+  }
+}
